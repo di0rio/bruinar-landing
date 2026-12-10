@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bruinar, revisor de PR</title>
+<meta name="description" content="Revisor de pull request que roda o Claude Code no seu GitHub Actions e só aponta o que consegue provar. Sem servidor, com o seu plano do Claude.">
+<meta name="claude:search" content="Landing page branca e limpa do Bruinar, um GitHub App que revisa pull requests com o Claude Code e comenta como um urso. Herói centralizado com título grande, mock de PR com abas, seção de custo, passo a passo de como funciona, comparação com o CodeRabbit, instalação em quatro passos e chamada final. Estilo de SaaS moderno, parecido com páginas de ferramentas de desenvolvedor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE landing de ferramenta de dev: limpa, clara, com um toque de humor (refs CodeAF, slimdeer, AbacatePay, Chatwoot)
+   IDEA o próprio PR revisado é a vitrine; o urso da logo aparece pequeno e na hora certa
+   PICTURE mock de PR em janela, com abas: achado na linha, resumo e veredito, investigação
+   COLOUR branco, cinza muito claro nas faixas, tinta quase preta, marrom urso só no destaque
+   TYPE Geist 600 com tracking fechado nos títulos, Geist no texto, Geist Mono no código, Caveat numa nota à mão
+   LAYOUT coluna de 1200px com trilhos finos nas laterais; herói centralizado, seções com título à esquerda e texto à direita */
+:root{color-scheme:light;--bg:#fff;--ink:#0d0d0d;--ink2:#3d3d3d;--mut:#6f6f6f;--line:#ebebeb;--soft:#f7f7f6;--brown:#8b5a2b;--tan:#f5eee6;--add:#eaf6ec;--addk:#1a7f37;--del:#fdeeee;--red:#cf222e;--amber:#9a6700}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#fff}
+html{scroll-padding-top:72px}
+body{color:var(--ink);font:16px/1.6 Geist,Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.035em;line-height:1.04;text-wrap:balance}
+p{margin:0}
+a{color:inherit;text-decoration:none}
+code,.mono{font-family:"Geist Mono",ui-monospace,monospace;font-size:.9em}
+.rail{max-width:1200px;margin:0 auto;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.sec{padding:clamp(56px,8vw,112px) clamp(16px,4vw,48px);border-top:1px solid var(--line)}
+.mut{color:var(--mut)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 22px;border-radius:999px;font:600 15px/1 Geist,sans-serif;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;white-space:nowrap;transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.out{background:#fff;color:var(--ink);border-color:#dcdcdc}
+.btn svg{width:16px;height:16px}
+button:focus-visible,a:focus-visible{outline:2px solid var(--brown);outline-offset:3px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border:1px solid var(--line);border-radius:999px;font-size:14px;background:#fff}
+.chip b{font-weight:600;background:var(--tan);color:var(--brown);border-radius:999px;padding:3px 9px;font-size:12px}
+.lab{font:500 13px "Geist Mono",monospace;color:var(--mut);display:flex;gap:10px;margin-bottom:14px}
+.lab span{color:var(--brown)}
+.head2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px 64px;align-items:end;margin-bottom:clamp(32px,5vw,56px)}
+.head2 h2{font-size:clamp(34px,4.6vw,56px)}
+.head2 p{font-size:18px;color:var(--mut);max-width:46ch}
+.bear{display:block}
+/* nav */
+nav{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.85);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+.nav-in{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:28px;padding:12px clamp(16px,4vw,48px)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:17px;letter-spacing:-.02em}
+.brand svg{width:30px;height:30px}
+.links{display:flex;gap:22px;font-size:14px;color:var(--ink2)}
+.links a:hover{color:var(--ink)}
+.nav-r{margin-left:auto;display:flex;gap:10px;align-items:center}
+.nav-r .btn{min-height:38px;padding:0 16px;font-size:14px}
+.gh{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:38px;font-size:14px}
+.gh svg{width:16px;height:16px}
+/* herói */
+.hero{position:relative;text-align:center;padding:clamp(56px,8vw,104px) clamp(16px,4vw,48px) 40px}
+.hero h1{font-size:clamp(40px,6.6vw,80px);letter-spacing:-.05em;line-height:.98;margin:22px auto 0;max-width:14ch}
+.hl{position:relative;white-space:nowrap;isolation:isolate}
+.hl::after{content:"";position:absolute;left:-.04em;right:-.04em;bottom:.02em;height:.2em;z-index:-1;background:linear-gradient(90deg,#c9a27c 0 14%,#e3cbb3 14% 22%,#c9a27c 22% 39%,#eadbc9 39% 47%,#c9a27c 47% 66%,#e3cbb3 66% 73%,#c9a27c 73%)}
+.hero .lead{font-size:clamp(17px,1.6vw,20px);color:var(--mut);max-width:44ch;margin:22px auto 0}
+.cta{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:30px}
+.inst{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin-top:20px;font-size:14px;color:var(--mut)}
+.inst code{color:var(--ink);font-size:14px}
+.cp{font:500 13px Geist,sans-serif;border:0;background:none;color:var(--mut);cursor:pointer;display:inline-flex;gap:5px;align-items:center;padding:6px;border-radius:6px;min-height:32px}
+.cp:hover{color:var(--ink);background:var(--soft)}
+.cp svg{width:14px;height:14px}
+.meta{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin-top:22px;font-size:14px;color:var(--ink2)}
+.meta span{display:inline-flex;gap:6px;align-items:center}
+.meta svg{width:15px;height:15px;color:var(--brown)}
+.handnote{position:absolute;right:clamp(16px,6vw,90px);top:18px;font:600 22px/1.05 Caveat,cursive;color:var(--mut);transform:rotate(-6deg);text-align:right}
+.handnote svg{display:block;width:60px;height:40px;margin:0 0 0 auto;color:var(--mut)}
+/* mock */
+.stage{position:relative;padding:0 clamp(16px,4vw,48px) clamp(48px,6vw,80px);background:linear-gradient(#fff 0 34%,var(--soft) 34%)}
+.tabs{display:flex;justify-content:center;gap:4px;margin:0 auto 22px;padding:4px;border:1px solid var(--line);border-radius:999px;width:max-content;max-width:100%;overflow-x:auto;background:#fff}
+.tabs button{border:0;background:none;font:500 14px Geist,sans-serif;color:var(--ink2);padding:0 16px;min-height:40px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{background:var(--ink);color:#fff}
+.win{position:relative;max-width:1060px;margin:0 auto;background:#fff;border:1px solid #e3e3e3;border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 24px 60px -24px rgba(0,0,0,.18);overflow:hidden}
+.bar{display:flex;align-items:center;gap:14px;padding:11px 14px;border-bottom:1px solid var(--line);background:#fcfcfc}
+.dots{display:flex;gap:6px}.dots i{width:11px;height:11px;border-radius:50%;background:#e2e2e2}
+.addr{flex:1;max-width:420px;margin:0 auto;text-align:center;font-size:12.5px;color:var(--mut);background:#f3f3f3;border-radius:7px;padding:4px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prh{padding:18px 22px 14px;border-bottom:1px solid var(--line)}
+.prh h3{font-size:19px;letter-spacing:-.02em}
+.prh h3 span{color:var(--mut);font-weight:400}
+.prh p{font-size:13px;color:var(--mut);margin-top:6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.open{background:#1f883d;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600}
+.pane{display:none}.pane.on{display:block}
+.file{margin:16px 22px 22px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.fh{padding:9px 14px;background:#fafafa;border-bottom:1px solid var(--line);font:13px "Geist Mono",monospace;display:flex;justify-content:space-between;gap:12px}
+.fh .p{color:var(--addk)}.fh .m{color:var(--red)}
+.diff{overflow-x:auto;font:13px/1.85 "Geist Mono",monospace}
+.dl{display:grid;grid-template-columns:3em 1.4em max-content;white-space:pre;min-width:100%}
+.dl .n{color:#a3a3a3;text-align:right;padding-right:10px}
+.dl.a{background:var(--add)}.dl.d{background:var(--del)}
+.cmt{margin:8px 14px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font:14px/1.55 Geist,sans-serif;white-space:normal;max-width:680px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.cmt-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);background:#fafafa;border-radius:10px 10px 0 0;font-size:13px}
+.cmt-h svg{width:22px;height:22px}
+.botb{border:1px solid #d6d6d6;border-radius:999px;padding:0 7px;font-size:11px;color:var(--mut)}
+.cmt-b{padding:11px 14px}
+.cmt-b p+p{margin-top:6px}
+.sev{font:600 11.5px/1 Geist,sans-serif;padding:4px 8px;border-radius:999px;white-space:nowrap}
+.s-must{background:#ffebe9;color:var(--red)}.s-should{background:#fff8c5;color:var(--amber)}
+.sumv{margin:16px 22px 22px}
+.sumv .cmt{max-width:none;margin:0}
+.vd{font-size:20px;font-weight:600;letter-spacing:-.02em;margin:4px 0 10px}
+.fl{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.fl li{display:flex;gap:10px;align-items:baseline}
+.inv{margin:16px 22px 22px;display:grid;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.inv div{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 14px;border-top:1px solid var(--line);font-size:14px}
+.inv div:first-child{border-top:0}
+.inv svg{width:18px;height:18px;color:var(--addk)}
+.inv code{background:var(--soft);padding:1px 6px;border-radius:5px}
+.inv small{color:var(--mut);font:12px "Geist Mono",monospace}
+.stk{position:absolute;z-index:2;background:#fff;border:1px solid #e3e3e3;border-radius:12px;padding:8px 12px 8px 8px;display:flex;gap:9px;align-items:center;box-shadow:0 10px 24px -10px rgba(0,0,0,.2);font-size:13px;line-height:1.25}
+.stk b{display:block;font-weight:600}
+.stk .ic{width:30px;height:30px;border-radius:8px;background:var(--tan);display:grid;place-items:center;color:var(--brown)}
+.stk .ic svg{width:17px;height:17px}
+.k1{right:-14px;top:-22px;transform:rotate(3deg)}
+.k2{left:-14px;top:-26px;transform:rotate(-3deg)}
+/* custo */
+.cost{position:relative;text-align:center;overflow:hidden}
+.cost h2{font-size:clamp(48px,8vw,104px);letter-spacing:-.055em;line-height:.95}
+.cost h2 em{font-style:normal;color:var(--brown)}
+.cost .lead{font-size:18px;color:var(--mut);max-width:46ch;margin:20px auto 0}
+.sleepy{position:absolute;width:clamp(120px,15vw,200px);right:clamp(-30px,2vw,40px);top:40px;transform:rotate(10deg)}
+.sleepy2{position:absolute;width:clamp(100px,12vw,160px);left:clamp(-30px,2vw,40px);bottom:30px;transform:rotate(-14deg) scaleX(-1)}
+.zz{position:absolute;right:clamp(90px,15vw,230px);top:30px;font:600 28px Caveat,cursive;color:var(--mut);transform:rotate(-8deg)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:clamp(40px,5vw,64px);text-align:left}
+.card{border:1px solid var(--line);border-radius:16px;padding:20px;background:#fff}
+.card .ic{width:44px;height:44px;border-radius:12px;background:var(--soft);display:grid;place-items:center;margin-bottom:16px}
+.card .ic svg{width:22px;height:22px}
+.card h3{font-size:18px;letter-spacing:-.02em;margin-bottom:6px}
+.card p{font-size:14.5px;color:var(--mut)}
+/* como funciona */
+.flow{border:1px solid var(--line);border-radius:20px;background:#fff;overflow:hidden}
+.track{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative;padding:30px 16px 22px;background:var(--soft);border-bottom:1px solid var(--line)}
+.track::before{content:"";position:absolute;left:10%;right:10%;top:51px;height:2px;background:#e0e0e0}
+.track::after{content:"";position:absolute;left:10%;top:51px;height:2px;width:var(--prog,0%);background:var(--ink);transition:width .4s}
+.node{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:8px;border:0;background:none;cursor:pointer;font:500 14px Geist,sans-serif;color:var(--mut);padding:0 4px}
+.node i{width:44px;height:44px;border-radius:50%;background:#fff;border:1px solid #dcdcdc;display:grid;place-items:center;transition:all .2s;color:var(--ink2)}
+.node i svg{width:19px;height:19px}
+.node[aria-selected=true]{color:var(--ink)}
+.node[aria-selected=true] i,.node.done i{background:var(--ink);border-color:var(--ink);color:#fff}
+.node small{font-size:12px;color:var(--mut);text-align:center;line-height:1.3}
+.detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px 48px;padding:clamp(22px,3vw,36px);align-items:start;min-height:250px}
+.detail h3{font-size:26px;margin-bottom:10px}
+.detail p{color:var(--ink2)}
+.detail ul{margin:12px 0 0;padding-left:18px;color:var(--ink2)}
+.detail li+li{margin-top:4px}
+.term{background:#0f0f0f;color:#e8e8e8;border-radius:12px;padding:16px 18px;font:13px/1.75 "Geist Mono",monospace;overflow-x:auto;white-space:pre}
+.term .g{color:#7ee2a8}.term .y{color:#e9c27d}.term .r{color:#ff8b8b}.term .d{color:#8a8a8a}
+/* comparação */
+.panel{background:var(--soft);border:1px solid var(--line);border-radius:24px;padding:clamp(16px,3vw,32px)}
+.tbl{background:#fff;border:1px solid var(--line);border-radius:16px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:15px 18px;border-top:1px solid var(--line);vertical-align:top}
+thead th{border-top:0;font-weight:600;font-size:14px}
+thead th:nth-child(2){color:var(--brown)}
+thead th span{display:inline-flex;gap:8px;align-items:center}
+thead th svg{width:22px;height:22px}
+td:first-child{color:var(--mut);white-space:nowrap;width:16%}
+td:nth-child(2){background:#fcfaf8;font-weight:500}
+.wins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.wins .card h3{display:flex;gap:8px;align-items:center}
+.wins ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:7px;font-size:15px;color:var(--ink2)}
+.wins li{display:flex;gap:9px}
+.wins li svg{width:16px;height:16px;flex:none;margin-top:4px}
+.note{font-size:13px;color:var(--mut);margin-top:14px}
+/* instalar */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;list-style:none;padding:0;margin:0;counter-reset:s}
+.steps li{counter-increment:s;border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px}
+.steps li::before{content:"0" counter(s);font:500 13px "Geist Mono",monospace;color:var(--brown)}
+.steps h3{font-size:18px;letter-spacing:-.02em}
+.steps p{font-size:14.5px;color:var(--mut)}
+.box span{flex:1 1 150px;overflow-wrap:anywhere}
+.box{flex-wrap:wrap;margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:10px;padding:4px 4px 4px 12px;background:var(--soft);font:13px "Geist Mono",monospace;overflow-wrap:anywhere}
+.box a{text-decoration:underline;text-underline-offset:3px}
+.pieces{margin-top:14px}
+.pieces td:first-child{color:var(--ink);font-family:"Geist Mono",monospace;font-size:13.5px;white-space:normal;width:34%}
+.pieces td:nth-child(2){background:none;font-weight:400;color:var(--mut)}
+.warn{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:14px 16px;border-radius:12px;background:#fff5f4;color:#8a1c1c;font-size:14.5px}
+.warn svg{width:18px;height:18px;flex:none;margin-top:3px}
+/* depois do MVP */
+.road{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.road div{padding:22px;border-left:1px solid var(--line)}
+.road div:first-child{border-left:0}
+.road h3{font-size:17px;letter-spacing:-.02em;margin-bottom:6px}
+.road p{font-size:14.5px;color:var(--mut)}
+.road span{display:inline-block;font:500 12px "Geist Mono",monospace;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:2px 8px;margin-bottom:12px}
+/* chamada final */
+.final{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center;background:var(--tan);border-radius:28px;padding:clamp(28px,5vw,64px);overflow:hidden}
+.final h2{font-size:clamp(34px,4.4vw,54px);letter-spacing:-.045em}
+.final .pills{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 26px}
+.final .pills span{background:#fff;border-radius:999px;padding:5px 12px;font-size:14px}
+.final .cmt{max-width:none;margin:0;transform:rotate(1.5deg);box-shadow:0 24px 48px -20px rgba(80,50,20,.35)}
+footer{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;padding:28px clamp(16px,4vw,48px);border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+footer .brand{color:var(--ink)}
+footer nav{position:static;background:none;border:0;backdrop-filter:none;display:flex;gap:18px}
+@media(max-width:980px){.links{display:none}.cards,.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.road{grid-template-columns:repeat(2,minmax(0,1fr))}.road div:nth-child(3){border-left:0}.road div:nth-child(n+3){border-top:1px solid var(--line)}}
+@media(max-width:760px){
+.head2,.detail,.final,.wins{grid-template-columns:minmax(0,1fr)}
+.handnote,.stk,.sleepy2{display:none}.sleepy{width:90px;top:10px;right:-10px}.zz{display:none}
+.track{grid-template-columns:repeat(5,minmax(64px,1fr));overflow-x:auto}.node small{display:none}.track::before,.track::after{top:51px}
+.gh span{display:none}}
+@media(max-width:600px){.tabs button{padding:0 12px;font-size:13px}.cards,.steps,.road{grid-template-columns:minmax(0,1fr)}.road div{border-left:0;border-top:1px solid var(--line)}.road div:first-child{border-top:0}
+table{font-size:13.5px}th,td{padding:11px 10px}td:first-child{white-space:normal}.prh,.file,.sumv,.inv{margin-left:12px;margin-right:12px}.prh{padding:14px 12px}.nav-r .btn{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="bear" viewBox="0 0 200 200"><g transform="rotate(-16 100 105)" stroke="#141414" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="46" cy="54" r="25" fill="#fff"/><circle cx="154" cy="54" r="25" fill="#fff"/>
+<path d="M34 58q3-13 16-14M150 44q13 1 16 14" fill="none" stroke-width="8"/>
+<ellipse cx="100" cy="114" rx="80" ry="66" fill="#fff"/>
+<path d="M56 104h22M122 104h22" stroke-width="9" style="opacity:calc(1 - var(--open,0))"/>
+<g style="opacity:var(--open,0)" fill="#141414" stroke="none"><circle cx="67" cy="102" r="9"/><circle cx="133" cy="102" r="9"/></g>
+<ellipse cx="100" cy="146" rx="31" ry="24" stroke-width="10" fill="#fff"/>
+<path d="M92 135h16" stroke-width="10"/><path d="M100 139v10M100 149l-8 6M100 149l8 6" stroke-width="6" fill="none"/>
+</g></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></g></symbol>
+<symbol id="i-gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.7.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6v18h12V7zM14 3v4h4M9 12h6M9 16h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></g></symbol>
+<symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 4v16M7 20h10M5 8h14M5 8l-3 6a3 3 0 0 0 6 0zM19 8l-3 6a3 3 0 0 0 6 0z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+<symbol id="i-server" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/><path d="M8 7.5h.01M8 16.5h.01" stroke-linecap="round" stroke-width="2.6"/><path d="M3 3l18 18" stroke-linecap="round"/></g></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></g></symbol>
+<symbol id="i-skip" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M6 18L18 6"/></g></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4l9 16H3zM12 10v4M12 17h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="squig" viewBox="0 0 60 40"><path d="M54 4C40 6 22 14 14 32M14 32l-2-10M14 32l9-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<nav><div class="nav-in">
+<a class="brand" href="#topo"><svg aria-hidden="true"><use href="#bear"/></svg>Bruinar</a>
+<div class="links"><a href="#como-funciona">Como funciona</a><a href="#comparacao">Comparação</a><a href="#instalar">Instalar</a><a href="#depois">O que vem</a></div>
+<div class="nav-r"><a class="gh" href="https://github.com/di0rio/bruinar-landing"><svg aria-hidden="true"><use href="#i-gh"/></svg><span>Código aberto</span></a><a class="btn" href="https://github.com/apps/bruinar">Instalar</a></div>
+</div></nav>
+
+<div class="rail" id="topo">
+<header class="hero">
+<p class="handnote">curtiu? dá uma estrela<svg aria-hidden="true"><use href="#squig"/></svg></p>
+<a class="chip" href="#como-funciona"><b>Novo</b>Peça uma revisão comentando @bruinar <svg width="14" height="14" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+<h1>O revisor de PR que só aponta o que <span class="hl">consegue provar.</span></h1>
+<p class="lead">Bruinar roda o Claude Code no seu GitHub Actions, investiga o código e comenta no PR como um colega. Poucos achados, todos com caso concreto.</p>
+<div class="cta"><a class="btn" href="https://github.com/apps/bruinar"><svg aria-hidden="true"><use href="#i-gh"/></svg>Instalar no GitHub</a><a class="btn out" href="#como-funciona">Ver como funciona</a></div>
+<p class="inst">Ou, na pasta do projeto, no Claude Code: <code>/bruinar</code><button class="cp" data-copy="/bruinar" aria-label="Copiar /bruinar"><svg aria-hidden="true"><use href="#i-copy"/></svg>Copiar</button></p>
+<div class="meta"><span><svg aria-hidden="true"><use href="#i-check"/></svg>Código aberto</span><span><svg aria-hidden="true"><use href="#i-check"/></svg>Sem servidor</span><span><svg aria-hidden="true"><use href="#i-check"/></svg>Usa o seu plano do Claude</span></div>
+</header>
+
+<section class="stage" aria-label="Exemplo de revisão">
+<div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-p="0">Achado na linha</button><button role="tab" aria-selected="false" data-p="1">Resumo e veredito</button><button role="tab" aria-selected="false" data-p="2">O que ele investigou</button></div>
+<div style="position:relative;max-width:1060px;margin:0 auto">
+<div class="stk k1"><span class="ic"><svg aria-hidden="true"><use href="#i-scale"/></svg></span><span><b>Só com caso concreto</b>esta entrada, este erro</span></div>
+<div class="stk k2"><span class="ic"><svg aria-hidden="true"><use href="#i-server"/></svg></span><span><b>Nenhum servidor</b>roda no seu Actions</span></div>
+<div class="win">
+<div class="bar"><div class="dots"><i></i><i></i><i></i></div><div class="addr">acme/editor · Pull request #58</div><div style="width:45px"></div></div>
+<div class="prh"><h3>Split de rascunho mantém o texto inteiro <span>#58</span></h3><p><span class="open">Aberto</span>ana quer fazer merge de 1 commit em main · 1 arquivo alterado</p></div>
+<div class="pane on" data-pane="0">
+<div class="file"><div class="fh"><span>src/editor/split.ts</span><span><span class="p">+5</span> <span class="m">−2</span></span></div><div class="diff" id="diff"></div></div>
+</div>
+<div class="pane" data-pane="1"><div class="sumv"><div class="cmt"><div class="cmt-h"><svg aria-hidden="true"><use href="#bear"/></svg><b>bruinar</b><span class="botb">bot</span><span class="mut">revisou agora</span></div><div class="cmt-b">
+<p class="mut">Resumo da revisão</p>
+<p class="vd">Veredito: corrige o 1 e o 2 primeiro.</p>
+<ul class="fl"><li><span class="sev s-must">Must fix</span><span><b>1.</b> <code>second</code> herda o <code>id</code> de <code>draft</code>, e o segundo save grava por cima do primeiro.</span></li><li><span class="sev s-should">Should fix</span><span><b>2.</b> Dois <code>save</code> sem transação: se a rede cai no meio, o rascunho fica cortado.</span></li></ul>
+<p class="mut" style="margin-top:12px">3 suspeitas ficaram de fora por não terem caso concreto: nome de variável, <code>at</code> negativo (nenhum chamador passa) e performance do <code>slice</code>.</p>
+</div></div></div></div>
+<div class="pane" data-pane="2"><div class="inv">
+<div><svg aria-hidden="true"><use href="#i-check"/></svg><span>Pegou o método de revisão em <code>.github/bruinar.md</code> da main</span><small>0:02</small></div>
+<div><svg aria-hidden="true"><use href="#i-check"/></svg><span>Leu o PR e o diff de <code>src/editor/split.ts</code></span><small>0:05</small></div>
+<div><svg aria-hidden="true"><use href="#i-check"/></svg><span>Abriu <code>src/db/save.ts</code>: <code>save</code> faz upsert por <code>id</code></span><small>0:21</small></div>
+<div><svg aria-hidden="true"><use href="#i-check"/></svg><span><code>grep splitPost</code>: 2 chamadores, nenhum passa <code>at</code> negativo</span><small>0:34</small></div>
+<div><svg aria-hidden="true"><use href="#i-check"/></svg><span>Leu o <code>CLAUDE.md</code>: rascunho tem teto de 200 KB</span><small>0:41</small></div>
+<div><svg aria-hidden="true"><use href="#i-check"/></svg><span>Postou 2 comentários na linha e o resumo</span><small>1:12</small></div>
+</div></div>
+</div>
+</div>
+<p class="mut" style="text-align:center;font-size:13px;margin-top:16px">Exemplo: o PR, o código e os tempos são fictícios.</p>
+</section>
+
+<section class="sec cost">
+<svg class="sleepy" aria-hidden="true" viewBox="0 0 200 200"><use href="#bear"/></svg>
+<p class="zz">zzz</p>
+<div class="lab" style="justify-content:center"><span>01</span>Custo</div>
+<h2>R$ 0 <em>a mais</em><br>por revisão.</h2>
+<p class="lead">Cada revisão sai do limite do plano do Claude que você já paga, como uma conversa no Claude Code. Sem API paga, sem assinatura por dev. E entre um PR e outro, ele dorme.</p>
+<div class="cards">
+<div class="card"><div class="ic"><svg aria-hidden="true"><use href="#i-server"/></svg></div><h3>Nenhum servidor</h3><p>Roda nas máquinas do GitHub Actions. Em repositório público, os minutos são grátis.</p></div>
+<div class="card"><div class="ic"><svg aria-hidden="true"><use href="#i-code"/></svg></div><h3>O método é seu</h3><p>O jeito de revisar mora em <code>.github/bruinar.md</code>. Edite o arquivo e a revisão muda.</p></div>
+<div class="card"><div class="ic"><svg aria-hidden="true"><use href="#i-lock"/></svg></div><h3>Só lê e comenta</h3><p>Nunca edita código nem faz push. Seu código não passa por nenhum terceiro além da Anthropic.</p></div>
+<div class="card"><div class="ic"><svg aria-hidden="true"><use href="#i-skip"/></svg></div><h3>O que ele ignora</h3><p>PR de fork, PR em rascunho, Dependabot e Renovate. E nunca roda a cada push.</p></div>
+</div>
+</section>
+
+<section class="sec" id="como-funciona">
+<div class="lab"><span>02</span>Como funciona</div>
+<div class="head2"><h2>Ele lê o código, não só o diff.</h2><p>Antes de apontar qualquer coisa, o Bruinar anda pelo repositório como um agente. Se não acha um caso concreto, não comenta.</p></div>
+<div class="flow">
+<div class="track" role="tablist" id="track"></div>
+<div class="detail" id="detail" aria-live="polite"></div>
+</div>
+</section>
+
+<section class="sec" id="comparacao">
+<div class="lab"><span>03</span>Comparação</div>
+<div class="head2"><h2>Bruinar ou CodeRabbit?</h2><p>Os dois revisam PR. Um é um workflow que você controla, o outro é um produto completo. Escolha pelo que importa para você.</p></div>
+<div class="panel">
+<div class="tbl"><table>
+<thead><tr><th></th><th><span><svg aria-hidden="true"><use href="#bear"/></svg>Bruinar</span></th><th>CodeRabbit</th></tr></thead>
+<tbody id="cmp"></tbody></table></div>
+<div class="wins">
+<div class="card"><h3><svg width="24" height="24" aria-hidden="true"><use href="#bear"/></svg>Onde o Bruinar ganha</h3><ul id="wb"></ul></div>
+<div class="card"><h3>Onde o CodeRabbit ganha hoje</h3><ul id="wc"></ul></div>
+</div>
+<p class="note">A comparação segue o que o CodeRabbit anunciava quando esta página foi escrita. Confira o site deles: os recursos mudam rápido.</p>
+</div>
+</section>
+
+<section class="sec" id="instalar">
+<div class="lab"><span>04</span>Instalar</div>
+<div class="head2"><h2>Do zero ao primeiro comentário em quatro passos.</h2><p>Uma skill do Claude Code faz quase tudo. Você só instala o App e grava as credenciais pelo seu terminal.</p></div>
+<ol class="steps" id="steps"></ol>
+<div class="tbl pieces"><table><thead><tr><th>Peça</th><th>Para quê</th></tr></thead><tbody>
+<tr><td>.github/workflows/review.yml</td><td>Diz quando o bot roda e o que ele pode fazer.</td></tr>
+<tr><td>.github/bruinar.md</td><td>O método de revisão. Edite para mudar o jeito de revisar.</td></tr>
+<tr><td>CLAUDE_CODE_OAUTH_TOKEN</td><td>Secret do repo. Paga a revisão com o seu plano.</td></tr>
+<tr><td>BRUINAR_APP_ID · BRUINAR_APP_KEY</td><td>Fazem o comentário sair com o nome e o urso. Sem eles, sai como <code>github-actions[bot]</code>.</td></tr>
+</tbody></table></div>
+<p class="warn"><svg aria-hidden="true"><use href="#i-warn"/></svg><span>Não crie <code>ANTHROPIC_API_KEY</code> num repo com o Bruinar: com ela, o Claude Code passa a cobrar pela API. E não cole token nem <code>.pem</code> em nenhum chat.</span></p>
+</section>
+
+<section class="sec" id="depois">
+<div class="lab"><span>05</span>O que vem</div>
+<div class="head2"><h2>Depois do MVP.</h2><p>O que levaria o Bruinar além de um revisor que comenta pouco e certo.</p></div>
+<div class="road">
+<div><span>Precisão</span><h3>Verificação cruzada</h3><p>Um segundo agente (Codex ou Gemini) confere cada achado antes de publicar.</p></div>
+<div><span>Velocidade</span><h3>Revisão incremental</h3><p>Só o que mudou desde a última revisão, sem repetir achado.</p></div>
+<div><span>Conversa</span><h3>Responder no fio</h3><p>Você responde a um achado e ele confere de novo: marca como resolvido ou rebate.</p></div>
+<div><span>Medição</span><h3>Medir em PRs antigos</h3><p>Rodar nos PRs em que já se sabe quais bugs passaram e contar acertos e falsos positivos.</p></div>
+</div>
+</section>
+
+<section class="sec">
+<div class="final">
+<div><h2>Ponha o urso pra revisar seu próximo PR.</h2>
+<div class="pills"><span>Código aberto</span><span>Sem servidor</span><span>Seu plano do Claude</span></div>
+<div style="display:flex;flex-wrap:wrap;gap:10px"><a class="btn" href="https://github.com/apps/bruinar">Instalar no GitHub</a><a class="btn out" href="#instalar">Ver os passos</a></div></div>
+<div class="cmt" id="finalc"><div class="cmt-h"><svg aria-hidden="true" id="fbear"><use href="#bear"/></svg><b>bruinar</b><span class="botb">bot</span><span class="sev s-must">Must fix</span></div><div class="cmt-b"><p><b><code>second</code> herda o <code>id</code> de <code>draft</code>.</b></p><p><b>Caso:</b> <code>save</code> faz upsert por <code>id</code>. No split do rascunho 42, o segundo save grava por cima do primeiro e metade do texto some.</p><p><b>Correção:</b> <code>{ ...draft, id: newId(), body: … }</code></p></div></div>
+</div>
+</section>
+
+<footer><a class="brand" href="#topo"><svg aria-hidden="true"><use href="#bear"/></svg>Bruinar</a><nav><a href="https://github.com/apps/bruinar">GitHub App</a><a href="https://github.com/di0rio">di0rio no GitHub</a></nav><span>Revisa pouco, revisa certo.</span></footer>
+</div>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const md=s=>s.replace(/`([^`]+)`/g,'<code>$1</code>');
+const chk='<svg aria-hidden="true"><use href="#i-check"/></svg>';
+
+/* diff com comentário na linha */
+const D=[[12,'','export async function splitPost(draft: Draft, at: number) {'],[13,'d','  const [a, b] = [draft.body.slice(0, at), draft.body.slice(at)]'],[14,'d','  return createDrafts(draft, a, b)'],[13,'a','  const first = { ...draft, body: draft.body.slice(0, at) }'],[14,'a','  const second = { ...draft, body: draft.body.slice(at) }',1],[15,'a','  await save(first)'],[16,'a','  await save(second)',2],[17,'a','  return [first, second]'],[18,'','}']];
+const C={1:['must','Must fix','`second` herda o `id` de `draft`.','`save` faz upsert por `id` (src/db/save.ts:31). No split do rascunho 42, o segundo save grava por cima do primeiro e metade do texto some.','`{ ...draft, id: newId(), body: draft.body.slice(at) }`'],2:['should','Should fix','Dois `save` seguidos, sem transação.','Se `save(second)` falha por rede, `first` já foi gravado com o texto cortado.','Grave as duas partes dentro de `db.transaction(...)`.']};
+const cm=c=>`<div class="cmt"><div class="cmt-h"><svg aria-hidden="true"><use href="#bear"/></svg><b>bruinar</b><span class="botb">bot</span><span class="sev s-${c[0]}">${c[1]}</span></div><div class="cmt-b"><p><b>${md(c[2])}</b></p><p><b>Caso:</b> ${md(c[3])}</p><p><b>Correção:</b> ${md(c[4])}</p></div></div>`;
+$('#diff').innerHTML=D.map(d=>`<div class="dl ${d[1]}"><span class="n">${d[0]}</span><span>${d[1]=='a'?'+':d[1]=='d'?'−':' '}</span><code>${esc(d[2])}</code></div>`+(d[3]?cm(C[d[3]]):'')).join('');
+
+$$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));$$('.pane').forEach(p=>p.classList.toggle('on',p.dataset.pane===b.dataset.p))});
+
+/* como funciona */
+const F=[
+['i-bolt','Gatilho','PR aberto ou etiqueta','Ele acorda quando você pede',['Um PR é aberto, reaberto ou sai de rascunho.','Alguém põe a etiqueta <code>bruinar</code>. Ele tira a etiqueta no fim; para pedir de novo, coloque outra vez.','Alguém com acesso de escrita comenta <code>@bruinar</code>, com o workflow já na main.','Nunca a cada push, para não gastar o seu plano.'],'<span class="d"># .github/workflows/review.yml</span>\non:\n  pull_request:\n    types: [opened, <span class="y">ready_for_review</span>, reopened, <span class="y">labeled</span>]\n  issue_comment:\n    types: [created]   <span class="d"># só com @bruinar</span>'],
+['i-file','Método','vem sempre da main','As regras são suas, num arquivo',['Ele pega o <code>.github/bruinar.md</code> da main, não o da branch do PR. Ninguém muda o método dentro do próprio PR.','O método diz o formato do achado, as severidades e o que nunca comentar.'],'<span class="d"># .github/bruinar.md</span>\n- Só vira achado o que tem caso concreto:\n  esta entrada leva a este resultado errado.\n- Severidade: Must fix, Should fix, Nice to have.\n- Feche com um veredito.'],
+['i-search','Investiga','arquivos, grep, regras','Anda pelo código como um agente',['Lê o PR e o diff.','Abre os arquivos em volta e procura com grep quem chama cada função alterada.','Lê as regras do projeto em <code>CLAUDE.md</code> ou <code>AGENTS.md</code>.'],'<span class="g">✓</span> leu src/editor/split.ts\n<span class="g">✓</span> abriu src/db/save.ts <span class="d">→ upsert por id</span>\n<span class="g">✓</span> grep splitPost <span class="d">→ 2 chamadores</span>\n<span class="g">✓</span> leu CLAUDE.md'],
+['i-scale','Prova','sem caso, sem achado','Cada suspeita precisa de um caso',['Para cada suspeita, ele procura uma entrada real que leve a um resultado errado.','Se não acha, a suspeita fica de fora. É por isso que ele comenta pouco.'],'<span class="g">✓</span> second herda id    <span class="d">rascunho 42 sobrescrito</span>\n<span class="g">✓</span> save sem transação <span class="d">rede cai, texto cortado</span>\n<span class="r">✗</span> at negativo        <span class="d">nenhum chamador passa</span>\n<span class="r">✗</span> nome de variável   <span class="d">estilo, sem caso</span>'],
+['i-chat','Comenta','na linha, com veredito','Fala como um colega revisando',['Um comentário na linha de cada achado: severidade, problema, caso concreto e correção.','Um resumo no fim com o veredito: "Ship" ou "corrige o 1 e o 3 primeiro".','Sai como <code>bruinar[bot]</code>, com o urso.'],'<span class="y">bruinar[bot]</span> comentou em src/editor/split.ts:14\n  Must fix · second herda o id de draft\n\n<span class="y">bruinar[bot]</span> revisou\n  Veredito: corrige o 1 e o 2 primeiro.']];
+const track=$('#track'),det=$('#detail');
+track.innerHTML=F.map((f,i)=>`<button class="node" role="tab" data-i="${i}"><i><svg aria-hidden="true"><use href="#${f[0]}"/></svg></i>${f[1]}<small>${f[2]}</small></button>`).join('');
+const sel=i=>{$$('.node',track).forEach((n,j)=>{n.setAttribute('aria-selected',j===i);n.classList.toggle('done',j<i)});track.style.setProperty('--prog',(i/4*80)+'%');const f=F[i];det.innerHTML=`<div><h3>${f[3]}</h3><ul>${f[4].map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="term">${f[5]}</div>`};
+$$('.node',track).forEach(n=>n.onclick=()=>sel(+n.dataset.i));
+sel(0);
+
+/* comparação */
+const CMP=[['Infra','Workflow de umas 100 linhas, sem servidor','SaaS com servidor, webhooks e fila'],['Custo','O seu plano do Claude, que você já paga','Assinatura por dev (grátis para open source)'],['Quando roda','Só quando você pede ou quando o PR abre','A cada push, de forma incremental'],['Método','Um arquivo .md que você edita','Configuração no .coderabbit.yaml mais o motor fechado deles'],['Código','Seu, aberto, você muda tudo','Fechado'],['Filosofia','Poucos achados, todos com caso concreto','Mais cobertura: resumo, walkthrough, diagramas, sugestões de estilo']];
+$('#cmp').innerHTML=CMP.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+$('#wb').innerHTML=['Custo zero a mais.','Nenhum código seu passa por um terceiro além da Anthropic.','O método de revisão é seu e muda num arquivo.','Menos ruído: feito para comentar pouco e certo.'].map(x=>`<li>${chk}${x}</li>`).join('');
+$('#wc').innerHTML=['Revisão incremental a cada commit.','Conversa no fio do comentário.','Memória do que você aceitou ou recusou.','Linters e scanners de segurança junto.','Resumo e diagrama do PR.','Uma equipe inteira mantendo o produto.'].map(x=>`<li>${chk}${x}</li>`).join('');
+
+/* passos */
+const S=[['Rode a skill','Abra o Claude Code na pasta do projeto e rode /bruinar. A skill escreve o contexto do projeto no bruinar.md, abre o PR ci/bruinar e cria a etiqueta bruinar.','/bruinar'],['Instale o App','Na sua conta ou organização, só nos repositórios que você escolher. Se faltar, a skill mostra o link.',null],['Grave as credenciais','No seu terminal, não no chat. Gere o token com claude setup-token. O token.sh esconde o token enquanto você cola, testa e só salva se ele funcionar. Rode o app.sh depois de instalar o App.','~/.claude/skills/bruinar/scripts/token.sh dono/repo'],['Faça o merge','O PR da instalação já sai revisado. Depois do merge, @bruinar em comentário também funciona.','@bruinar']];
+$('#steps').innerHTML=S.map(s=>`<li><h3>${s[0]}</h3><p>${s[1]}</p><div class="box">${s[2]?`<span>${esc(s[2])}</span><button class="cp" data-copy="${esc(s[2])}" aria-label="Copiar ${esc(s[2])}"><svg aria-hidden="true"><use href="#i-copy"/></svg>Copiar</button>`:'<a href="https://github.com/apps/bruinar/installations/new">github.com/apps/bruinar</a>'}</div></li>`).join('');
+
+$$('[data-copy]').forEach(b=>b.onclick=async()=>{const t=b.lastChild;try{await navigator.clipboard.writeText(b.dataset.copy);t.textContent='Copiado'}catch(e){t.textContent='Selecione e copie'}setTimeout(()=>t.textContent='Copiar',1600)});
+
+/* o urso do card final abre o olho quando o mouse chega */
+const fb=$('#fbear use'),fc=$('#finalc');
+fc.addEventListener('pointerenter',()=>fb.style.setProperty('--open',1));
+fc.addEventListener('pointerleave',()=>fb.style.setProperty('--open',0));
+}
+</script>
+</body>
+</html>
