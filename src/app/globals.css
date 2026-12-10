@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0d0d0d;
+  --color-ink-2: #3d3d3d;
+  --color-mut: #6f6f6f;
+  --color-line: #ebebeb;
+  --color-soft: #f7f7f6;
+  --color-brown: #8b5a2b;
+  --color-tan: #f5eee6;
+  --color-add: #eaf6ec;
+  --color-add-ink: #1a7f37;
+  --color-del: #fdeeee;
+  --color-must: #cf222e;
+  --color-should: #9a6700;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-hand: var(--font-caveat), cursive;
+}
+
+html {
+  scroll-padding-top: 72px;
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background: #fff;
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Grifo em blocos sob o título, como marca-texto pixelado. */
+.hl-bar {
+  background: linear-gradient(
+    90deg,
+    #c9a27c 0 14%,
+    #e3cbb3 14% 22%,
+    #c9a27c 22% 39%,
+    #eadbc9 39% 47%,
+    #c9a27c 47% 66%,
+    #e3cbb3 66% 73%,
+    #c9a27c 73%
+  );
+}
