@@ -3,8 +3,9 @@
 import { motion } from "motion/react";
 import { useI18n } from "@/i18n/context";
 import { Bear } from "./bear";
+import { Nodes, SpotCard } from "./fx";
 import { Code, Lock, NoServer, Skip } from "./icons";
-import { Reveal } from "./ui";
+import { Reveal, Section } from "./ui";
 
 const ICONS = [NoServer, Code, Lock, Skip];
 
@@ -50,11 +51,16 @@ export function Cost() {
   const { dict } = useI18n();
   const t = dict.cost;
   return (
-    <section className="relative overflow-hidden border-t border-line px-4 py-14 text-center md:px-12 md:py-28">
+    <Section
+      id="custo"
+      label={t.label}
+      innerClassName="overflow-hidden text-center"
+    >
+      <Nodes />
       <SleepingBear />
       <Reveal>
         <p className="mb-3.5 flex justify-center gap-2.5 font-mono text-[13px] text-mut">
-          <span className="text-brown">01</span>
+          <span className="text-brown">02</span>
           {t.label}
         </p>
         <h2 className="text-[clamp(48px,8vw,104px)] font-semibold leading-[0.95] tracking-[-0.055em]">
@@ -69,11 +75,7 @@ export function Cost() {
           const Icon = ICONS[i];
           return (
             <Reveal key={title} delay={i * 0.08}>
-              <motion.div
-                whileHover={{ y: -4 }}
-                transition={{ type: "spring", bounce: 0.4 }}
-                className="h-full rounded-2xl border border-line bg-white p-5 transition-shadow hover:shadow-[0_16px_40px_-24px_rgba(0,0,0,0.3)]"
-              >
+              <SpotCard className="h-full p-5 transition-shadow hover:shadow-[0_16px_40px_-24px_rgba(0,0,0,0.3)]">
                 <div className="mb-4 grid size-11 place-items-center rounded-xl bg-soft">
                   <Icon className="size-[22px]" />
                 </div>
@@ -81,11 +83,14 @@ export function Cost() {
                   {title}
                 </h3>
                 <p className="text-[14.5px] text-mut">{text}</p>
-              </motion.div>
+              </SpotCard>
             </Reveal>
           );
         })}
       </div>
-    </section>
+      <p className="mx-auto mt-8 max-w-[64ch] font-mono text-xs leading-relaxed text-mut">
+        * {t.footnote}
+      </p>
+    </Section>
   );
 }

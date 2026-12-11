@@ -1,3 +1,4 @@
+import { Bento } from "@/components/bento";
 import { Cost } from "@/components/cost";
 import { Hero } from "@/components/hero";
 import { HowItWorks } from "@/components/how-it-works";
@@ -17,9 +18,12 @@ export function Landing({ dict, lang }: { dict: Dict; lang: Lang }) {
   return (
     <I18nProvider dict={dict} lang={lang}>
       <Nav />
-      <main className="mx-auto max-w-[1200px] overflow-x-clip border-x border-line">
-        <Hero />
-        <ReviewDemo />
+      <main>
+        <div className="mx-auto max-w-[1200px] overflow-x-clip border-x border-line">
+          <Hero />
+          <ReviewDemo />
+        </div>
+        <Bento />
         <Cost />
         <HowItWorks />
         <Compare />
@@ -27,9 +31,7 @@ export function Landing({ dict, lang }: { dict: Dict; lang: Lang }) {
         <Roadmap />
         <FinalCta />
       </main>
-      <div className="mx-auto max-w-[1200px] border-x border-line">
-        <Footer />
-      </div>
+      <Footer />
     </I18nProvider>
   );
 }

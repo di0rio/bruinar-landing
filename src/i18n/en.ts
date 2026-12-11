@@ -18,6 +18,7 @@ export const en: Dict = {
     install: "Install",
     switchLabel: "Ler em português",
     switchTo: "PT",
+    shortcut: "Press I to install",
   },
   copy: {
     idle: "Copy",
@@ -107,6 +108,48 @@ export const en: Dict = {
         text: "PRs from forks, draft PRs, Dependabot and Renovate. And it never runs on every push.",
       },
     ],
+    footnote:
+      "$0 is the extra cost. The reviews are paid by your Claude plan, and Actions minutes are free only on public repositories.",
+  },
+  bento: {
+    label: "Signal over noise",
+    title: "Few comments. All of them right.",
+    text: "Every suspicion has to survive a concrete case. The ones that don't are dropped before they reach your PR.",
+    log: {
+      title: "review.log",
+      heading: "Proven or dropped",
+      text: "Every suspicion is tested against a concrete case. Only what survives becomes a comment.",
+      count: "{ok} proven · {no} dropped",
+      proven: "proven:",
+      dropped: "dropped:",
+      caption: "Example: made-up lines, not real output.",
+      lines: [
+        ["ok", "second inherits id, draft 42 overwritten"],
+        ["no", "variable name, style with no case"],
+        ["ok", "save twice with no transaction, text cut on a network drop"],
+        ["no", "negative at, no caller passes it"],
+        ["no", "unverified style nit"],
+        ["no", "slice performance, no case"],
+      ],
+    },
+    diff: {
+      title: "A concrete case, not a hunch",
+      text: "Each finding names the input and the wrong result it leads to.",
+    },
+    actions: {
+      title: "Runs in your Actions",
+      text: "A workflow of about 100 lines. No server to host.",
+    },
+    method: {
+      title: "Your method, one file",
+      text: "Edit .github/bruinar.md and the review changes. It always loads from main.",
+    },
+    triggers: {
+      title: "Only when you ask",
+      text: "When a PR opens, with the bruinar label or with an @bruinar comment.",
+      chips: ["opened", "ready_for_review", "label: bruinar", "@bruinar"],
+      never: "never: every push",
+    },
   },
   how: {
     label: "How it works",
@@ -278,24 +321,27 @@ export const en: Dict = {
     steps: [
       {
         title: "Run the skill",
-        text: "Open Claude Code in your project folder and run /bruinar. The skill writes the project context into bruinar.md, opens the ci/bruinar PR and creates the bruinar label.",
+        text: "In your project folder, Claude Code writes bruinar.md, opens the ci/bruinar PR and creates the label.",
         copy: "/bruinar",
       },
       {
         title: "Install the App",
-        text: "On your account or organization, only on the repositories you pick. If it's missing, the skill shows the link.",
+        text: "On your account or organization, only on the repositories you pick.",
+        copy: "github.com/apps/bruinar",
+        link: true,
       },
       {
         title: "Save the credentials",
-        text: "In your terminal, not in a chat. Create the token with claude setup-token. token.sh hides the token while you paste it, tests it and only saves it if it works. Run app.sh after the App is installed.",
+        text: "In your terminal, not in a chat. token.sh hides the token, tests it and only saves it if it works.",
         copy: "~/.claude/skills/bruinar/scripts/token.sh owner/repo",
       },
       {
         title: "Merge it",
-        text: "The install PR gets reviewed right away. After the merge, commenting @bruinar works too.",
+        text: "The install PR is reviewed right away. After the merge, @bruinar in a comment works too.",
         copy: "@bruinar",
       },
     ],
+    open: "Open",
     piece: "Piece",
     purpose: "What it's for",
     pieces: [

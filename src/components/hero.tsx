@@ -4,7 +4,13 @@ import { motion, type Variants } from "motion/react";
 import { APP_URL } from "@/content";
 import { useI18n } from "@/i18n/context";
 import { Arrow, Check, GitHub } from "./icons";
-import { CopyButton } from "./ui";
+import {
+  BTN_PRIMARY,
+  BTN_ROW,
+  BTN_SECONDARY,
+  CopyButton,
+  uniqueKeys,
+} from "./ui";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -13,9 +19,10 @@ const line: Variants = {
   show: { transition: { staggerChildren: 0.055, delayChildren: 0.15 } },
 };
 const word: Variants = {
-  hidden: { y: 28, filter: "blur(6px)" },
+  hidden: { y: 22, opacity: 0, filter: "blur(4px)" },
   show: {
     y: 0,
+    opacity: 1,
     filter: "blur(0px)",
     transition: { duration: 0.7, ease: EASE },
   },
@@ -30,13 +37,14 @@ export function Hero() {
   const { dict } = useI18n();
   const t = dict.hero;
   const lead = t.lead.split(" ");
+  const leadKeys = uniqueKeys(lead);
   return (
     <header
       id="topo"
-      className="relative px-4 pb-10 pt-14 text-center md:px-12 md:pt-24"
+      className="relative px-4 pb-10 pt-28 text-center md:px-12 md:pt-36"
     >
       <motion.p
-        className="absolute right-6 top-5 hidden rotate-[-6deg] text-right font-hand text-[22px] leading-none text-mut md:block lg:right-20"
+        className="absolute right-6 top-24 hidden rotate-[-6deg] text-right font-hand text-[22px] leading-none text-mut md:block lg:right-20"
         initial={{ opacity: 0, y: -6 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 1.6, duration: 0.5 }}
@@ -64,7 +72,7 @@ export function Hero() {
       <motion.a
         href="#como-funciona"
         {...fade(0)}
-        className="inline-flex items-center gap-2 rounded-full border border-line bg-white py-1.5 pl-1.5 pr-3 text-sm transition-colors hover:border-[#d9d9d9]"
+        className="inline-flex items-center gap-2 rounded-full bg-white py-1.5 pl-1.5 pr-3 text-sm shadow-[0_0_0_1px_rgb(0_0_0/0.07),0_1px_2px_rgb(0_0_0/0.05),0_4px_12px_-6px_rgb(0_0_0/0.1)] transition-shadow hover:shadow-[0_0_0_1px_rgb(0_0_0/0.14),0_4px_12px_-6px_rgb(0_0_0/0.14)]"
       >
         <b className="rounded-full bg-tan px-2.5 py-0.5 text-xs font-semibold text-brown">
           {t.chipTag}
@@ -81,7 +89,7 @@ export function Hero() {
       >
         {lead.map((w, i) => (
           <motion.span
-            key={`${w}-${lead.slice(0, i).join(" ").length}`}
+            key={leadKeys[i]}
             variants={word}
             className="inline-block"
           >
@@ -110,21 +118,12 @@ export function Hero() {
         {t.text}
       </motion.p>
 
-      <motion.div
-        {...fade(0.85)}
-        className="mt-8 flex flex-wrap justify-center gap-2.5"
-      >
-        <a
-          href={APP_URL}
-          className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-ink px-6 text-[15px] font-semibold text-white shadow-[0_8px_24px_-10px_rgba(0,0,0,0.5)] transition-transform hover:-translate-y-0.5"
-        >
+      <motion.div {...fade(0.85)} className={`mt-8 justify-center ${BTN_ROW}`}>
+        <a href={APP_URL} className={BTN_PRIMARY}>
           <GitHub className="size-4" />
           {t.primary}
         </a>
-        <a
-          href="#como-funciona"
-          className="inline-flex min-h-12 items-center rounded-full border border-[#dcdcdc] bg-white px-6 text-[15px] font-semibold transition-colors hover:bg-soft"
-        >
+        <a href="#como-funciona" className={BTN_SECONDARY}>
           {t.secondary}
         </a>
       </motion.div>
