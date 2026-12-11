@@ -31,6 +31,7 @@ export type Dict = {
     install: string;
     switchLabel: string;
     switchTo: string;
+    shortcut: string;
   };
   copy: { idle: string; done: string; fail: string; aria: string };
   hero: {
@@ -72,6 +73,26 @@ export type Dict = {
     perReview: string;
     text: string;
     cards: Card[];
+    footnote: string;
+  };
+  bento: {
+    label: string;
+    title: string;
+    text: string;
+    log: {
+      title: string;
+      count: string;
+      proven: string;
+      dropped: string;
+      caption: string;
+      heading: string;
+      text: string;
+      lines: ["ok" | "no", string][];
+    };
+    diff: Card;
+    actions: Card;
+    method: Card;
+    triggers: Card & { chips: string[]; never: string };
   };
   how: {
     label: string;
@@ -94,7 +115,8 @@ export type Dict = {
     label: string;
     title: string;
     text: string;
-    steps: { title: string; text: string; copy?: string }[];
+    steps: { title: string; text: string; copy: string; link?: boolean }[];
+    open: string;
     piece: string;
     purpose: string;
     pieces: [string, string][];

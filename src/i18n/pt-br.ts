@@ -18,6 +18,7 @@ export const ptBR: Dict = {
     install: "Instalar",
     switchLabel: "Read in English",
     switchTo: "EN",
+    shortcut: "Aperte I para instalar",
   },
   copy: {
     idle: "Copiar",
@@ -110,6 +111,48 @@ export const ptBR: Dict = {
         text: "PR de fork, PR em rascunho, Dependabot e Renovate. E nunca roda a cada push.",
       },
     ],
+    footnote:
+      "$0 é o custo extra. As revisões saem do seu plano do Claude, e os minutos do Actions só são grátis em repositório público.",
+  },
+  bento: {
+    label: "Sinal, não ruído",
+    title: "Poucos comentários. Todos certos.",
+    text: "Toda suspeita precisa sobreviver a um caso concreto. As que não sobrevivem são descartadas antes de chegar ao seu PR.",
+    log: {
+      title: "review.log",
+      heading: "Provado ou descartado",
+      text: "Toda suspeita é testada contra um caso concreto. Só o que sobrevive vira comentário.",
+      count: "{ok} provados · {no} descartados",
+      proven: "provado:",
+      dropped: "descartado:",
+      caption: "Exemplo: linhas inventadas, não é saída real.",
+      lines: [
+        ["ok", "second herda o id, draft 42 sobrescrito"],
+        ["no", "nome de variável, estilo sem caso"],
+        ["ok", "dois save sem transação, texto cortado se a rede cair"],
+        ["no", "at negativo, nenhum chamador passa isso"],
+        ["no", "implicância de estilo sem prova"],
+        ["no", "desempenho do slice, sem caso"],
+      ],
+    },
+    diff: {
+      title: "Um caso concreto, não um palpite",
+      text: "Cada achado diz a entrada e o resultado errado a que ela leva.",
+    },
+    actions: {
+      title: "Roda no seu Actions",
+      text: "Um workflow de cerca de 100 linhas. Nenhum servidor para manter.",
+    },
+    method: {
+      title: "Seu método, em um arquivo",
+      text: "Edite o .github/bruinar.md e a revisão muda. Ele sempre vem da main.",
+    },
+    triggers: {
+      title: "Só quando você pede",
+      text: "Quando um PR abre, com a etiqueta bruinar ou com um comentário @bruinar.",
+      chips: ["opened", "ready_for_review", "label: bruinar", "@bruinar"],
+      never: "nunca: todo push",
+    },
   },
   how: {
     label: "Como funciona",
@@ -281,16 +324,18 @@ export const ptBR: Dict = {
     steps: [
       {
         title: "Rode a skill",
-        text: "Abra o Claude Code na pasta do projeto e rode /bruinar. A skill escreve o contexto do projeto no bruinar.md, abre o PR ci/bruinar e cria a etiqueta bruinar.",
+        text: "Na pasta do projeto, o Claude Code escreve o bruinar.md, abre o PR ci/bruinar e cria a etiqueta.",
         copy: "/bruinar",
       },
       {
         title: "Instale o App",
-        text: "Na sua conta ou organização, só nos repositórios que você escolher. Se faltar, a skill mostra o link.",
+        text: "Na sua conta ou organização, só nos repositórios que você escolher.",
+        copy: "github.com/apps/bruinar",
+        link: true,
       },
       {
         title: "Grave as credenciais",
-        text: "No seu terminal, não no chat. Gere o token com claude setup-token. O token.sh esconde o token enquanto você cola, testa e só salva se ele funcionar. Rode o app.sh depois de instalar o App.",
+        text: "No seu terminal, não no chat. O token.sh esconde o token, testa e só salva se funcionar.",
         copy: "~/.claude/skills/bruinar/scripts/token.sh dono/repo",
       },
       {
@@ -299,6 +344,7 @@ export const ptBR: Dict = {
         copy: "@bruinar",
       },
     ],
+    open: "Abrir",
     piece: "Peça",
     purpose: "Para quê",
     pieces: [

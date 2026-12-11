@@ -5,8 +5,6 @@ import {
   motion,
   useInView,
   useReducedMotion,
-  useScroll,
-  useTransform,
 } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { DIFF } from "@/content";
@@ -138,23 +136,19 @@ function DiffPane({
       <div
         ref={ref}
         tabIndex={-1}
-        className="relative overflow-x-auto font-mono text-[13px] outline-none"
+        className="relative overflow-hidden font-mono text-[13px] outline-none [mask-image:linear-gradient(90deg,#000_calc(100%-28px),transparent)]"
         style={{ lineHeight: `${LINE_H}px` }}
       >
-        <AnimatePresence>
-          {phase === "scan" && (
-            <motion.div
-              key="scan"
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 z-10 border-l-2 border-brown bg-brown/10"
-              style={{ height: LINE_H }}
-              initial={{ top: 0, opacity: 1 }}
-              animate={{ top: (DIFF.length - 1) * LINE_H }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 1.5, ease: "easeInOut" }}
-            />
-          )}
-        </AnimatePresence>
+        {phase === "scan" && (
+          <motion.div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 z-10 border-l-2 border-brown bg-brown/10"
+            style={{ height: LINE_H }}
+            initial={{ y: 0 }}
+            animate={{ y: (DIFF.length - 1) * LINE_H }}
+            transition={{ duration: 1.5, ease: "easeInOut" }}
+          />
+        )}
         {DIFF.map((d, i) => (
           <div key={`${d.kind}-${d.n}-${i > 0 ? DIFF[i - 1].n : 0}`}>
             <div
@@ -312,31 +306,37 @@ export function ReviewDemo() {
   const [tab, setTab] = useState(0);
   // Trocar a key remonta o diff e roda a leitura de novo.
   const [run, setRun] = useState(0);
-  const ref = useRef<HTMLDivElement>(null);
-  // A janela chega inclinada e assenta conforme a rolagem.
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "start 0.25"],
-  });
-  const rotateX = useTransform(scrollYProgress, [0, 1], [18, 0]);
-  const scale = useTransform(scrollYProgress, [0, 1], [0.9, 1]);
-  const y = useTransform(scrollYProgress, [0, 1], [60, 0]);
-  // MotionValue ignora o MotionConfig: com movimento reduzido, a janela já fica reta.
   const reduce = useReducedMotion();
-  const tilt = reduce ? {} : { rotateX, scale, y };
 
   return (
     <section
       aria-label={t.label}
       className="relative bg-[linear-gradient(#fff_0_34%,var(--color-soft)_34%)] px-4 pb-14 md:px-12 md:pb-20"
     >
-      <div className="mx-auto mb-6 flex w-max max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-white p-1">
+      <div
+        role="tablist"
+        aria-label={t.label}
+        className="mx-auto mb-7 flex w-max max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-white p-1"
+      >
         {t.tabs.map((label, i) => (
           <button
             key={label}
             type="button"
-            aria-pressed={tab === i}
+            role="tab"
+            id={`demo-tab-${i}`}
+            aria-selected={tab === i}
+            aria-controls="demo-panel"
+            tabIndex={tab === i ? 0 : -1}
             onClick={() => setTab(i)}
+            onKeyDown={(e) => {
+              // Setas movem entre abas, como em qualquer tablist.
+              const d =
+                e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+              if (!d) return;
+              const next = (i + d + t.tabs.length) % t.tabs.length;
+              setTab(next);
+              document.getElementById(`demo-tab-${next}`)?.focus();
+            }}
             className={`relative min-h-10 whitespace-nowrap rounded-full px-3 text-[13px] font-medium transition-colors sm:px-4 sm:text-sm ${tab === i ? "text-white" : "text-ink-2 hover:text-ink"}`}
           >
             {tab === i && (
@@ -351,10 +351,7 @@ export function ReviewDemo() {
         ))}
       </div>
 
-      <div
-        ref={ref}
-        className="relative mx-auto max-w-[1060px] [perspective:1400px]"
-      >
+      <div className="relative mx-auto max-w-[1060px]">
         <Sticker
           icon={<NoServer className="size-[17px]" />}
           title={t.stickers.noServer.title}
@@ -370,7 +367,10 @@ export function ReviewDemo() {
           delay={0.4}
         />
         <motion.div
-          style={{ ...tilt, transformOrigin: "50% 0%" }}
+          initial={reduce ? false : { opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: 0.5 }}
           className="overflow-hidden rounded-2xl border border-[#e3e3e3] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04),0_30px_70px_-28px_rgba(0,0,0,0.25)]"
         >
           <div className="flex items-center gap-3.5 border-b border-line bg-[#fcfcfc] px-3.5 py-3">
@@ -398,6 +398,9 @@ export function ReviewDemo() {
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={tab}
+              role="tabpanel"
+              id="demo-panel"
+              aria-labelledby={`demo-tab-${tab}`}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
