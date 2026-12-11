@@ -8,7 +8,7 @@
 
 Landing page · Next.js 16 · Tailwind 4 · English and Brazilian Portuguese · no tracking
 
-[Live app](https://github.com/apps/bruinar) · [A quick tour](#a-quick-tour) · [Run from source](#run-from-source) · [Where things live](#where-things-live)
+[GitHub App](https://github.com/apps/bruinar) · [A quick tour](#a-quick-tour) · [Run from source](#run-from-source) · [Where things live](#where-things-live)
 
 **English** · [Português (Brasil)](README.pt-BR.md)
 

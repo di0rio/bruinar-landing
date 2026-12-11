@@ -8,7 +8,7 @@
 
 Landing page · Next.js 16 · Tailwind 4 · inglês e português do Brasil · sem rastreamento
 
-[App ao vivo](https://github.com/apps/bruinar) · [Um tour rápido](#um-tour-rápido) · [Rodar do código](#rodar-do-código) · [Onde fica cada coisa](#onde-fica-cada-coisa)
+[App no GitHub](https://github.com/apps/bruinar) · [Um tour rápido](#um-tour-rápido) · [Rodar do código](#rodar-do-código) · [Onde fica cada coisa](#onde-fica-cada-coisa)
 
 [English](README.md) · **Português (Brasil)**
 
